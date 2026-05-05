@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}答题回顾 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">答题回顾</p>
+      <h1>{{ attempt.student_name }} · 第 {{ attempt.level }} 关</h1>
+      <p class="lead">答对 {{ attempt.correct }}/10，获得 {{ attempt.score }} 分，{{ '已合格' if attempt.passed else '未合格' }}。</p>
+    </div>
+    <a class="btn subtle" href="{{ url_for('game') }}">返回关卡地图</a>
+  </div>
+
+  <div class="review-list">
+    {% for q in questions %}
+      {% set given = answers.get(q.id|string, '') %}
+      {% set ok = given == q.answer %}
+      <article class="review-card {{ 'ok' if ok else 'wrong' }}">
+        <div class="question-head">
+          <strong>{{ loop.index }}. {{ q.stem }}</strong>
+          <span>{{ '正确' if ok else '需复习' }}</span>
+        </div>
+        {% if q.image_kind %}
+          <div class="question-visual {{ q.image_kind }}"><i></i><b></b><em></em></div>
+        {% endif %}
+        <div class="answer-compare">
+          <div><span>你的答案</span><strong>{{ given or '未作答' }}</strong></div>
+          <div><span>参考答案</span><strong>{{ q.answer }}</strong></div>
+        </div>
+        <p class="explain">解析：{{ q.explanation }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

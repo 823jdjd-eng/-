@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}AI 绘画顾问 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace agent-page pro-agent-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">AI 绘画顾问</p>
+      <h1>像专业助教一样，持续回答绘画问题。</h1>
+      <p class="lead">支持上下文、多轮追问和图片参考。适合问工具材料、毛笔选择、构图方法、配色和课堂练习安排。</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn subtle" href="{{ url_for('ai_center') }}">助教中心</a>
+      <a class="btn primary" href="{{ url_for('ask_new') }}">开启新对话</a>
+    </div>
+  </div>
+
+  <div class="agent-chat-shell pro-agent-shell">
+    <aside class="agent-sidebar">
+      <strong>我的对话</strong>
+      {% for item in conversations %}
+        <a class="{{ 'active' if conversation and item.id == conversation.id else '' }}" href="{{ url_for('ask_ai', conversation_id=item.id) }}">
+          <span>{{ item.title }}</span>
+          <small>{{ item.updated_at[:16].replace('T',' ') }}</small>
+        </a>
+      {% else %}
+        <div class="muted">开启提问后，对话会保存在这里。</div>
+      {% endfor %}
+    </aside>
+
+    <section class="agent-chat-window">
+      <div class="agent-window-head">
+        <div><strong>技法顾问智能体</strong><span>GLM · 儿童美术教学模式</span></div>
+        <em>会结合本轮上下文回答</em>
+      </div>
+      <div class="agent-message-list">
+        {% if not messages %}
+          <div class="agent-empty pro-empty">
+            <h2>可以这样问</h2>
+            <div class="prompt-grid">
+              <button type="button">我想画荷花，应该用什么毛笔？</button>
+              <button type="button">水彩颜色太脏，怎么调色更干净？</button>
+              <button type="button">孩子画花朵细节少，下一步练什么？</button>
+            </div>
+          </div>
+        {% endif %}
+
+        {% for msg in messages %}
+          <div class="agent-msg {{ msg.role }}">
+            <div class="agent-avatar">{{ '我' if msg.role == 'user' else 'AI' }}</div>
+            <div class="agent-bubble">
+              {% if msg.image_path %}
+                <img src="{{ url_for('static', filename=msg.image_path) }}" alt="上传图片">
+              {% endif %}
+              <p>{{ msg.content | clean_md }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <form class="agent-input-bar pro-agent-input thinking-form" data-thinking-key="ask-thinking-start" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="conversation_id" value="{{ conversation.id if conversation else '' }}">
+        <label class="pretty-upload">
+          <span>添加图片</span>
+          <input class="file-watch" name="image" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <span class="file-status">未添加图片</span>
+        <textarea name="message" rows="2" placeholder="输入问题，例如：如果我只有小号毛笔，可以画荷花吗？" required></textarea>
+        <button class="btn primary" type="submit">发送</button>
+      </form>
+    </section>
+
+    <aside class="agent-inspector">
+      <strong>专业能力</strong>
+      <div><b>材料建议</b><span>纸张、毛笔、颜料、工具替代</span></div>
+      <div><b>技法步骤</b><span>按儿童年龄给出可执行练习</span></div>
+      <div><b>上下文追问</b><span>记住上一轮问题和上传图片</span></div>
+      <strong>建议问法</strong>
+      <p>说明年龄、主题、已有材料和遇到的困难，AI 会给出更准确的步骤。</p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.prompt-grid button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const box = document.querySelector('textarea[name="message"]');
+      if (box) box.value = btn.textContent.trim();
+    });
+  });
+  document.querySelectorAll('.file-watch').forEach((input) => {
+    input.addEventListener('change', () => {
+      const status = input.closest('form').querySelector('.file-status');
+      if (input.files.length) {
+        status.textContent = `已添加：${input.files[0].name}`;
+        status.classList.add('active');
+      } else {
+        status.textContent = '未添加图片';
+        status.classList.remove('active');
+      }
+    });
+  });
+  const list = document.querySelector('.agent-message-list');
+  if (list) list.scrollTop = list.scrollHeight;
+  document.querySelectorAll('.thinking-form').forEach((form) => {
+    form.addEventListener('submit', () => {
+      const start = Date.now();
+      sessionStorage.setItem(form.dataset.thinkingKey, String(start));
+      const list = document.querySelector('.agent-message-list');
+      if (list) {
+        const row = document.createElement('div');
+        row.className = 'agent-msg assistant thinking-row';
+        row.innerHTML = '<div class="agent-avatar">AI</div><div class="agent-bubble thinking-bubble"><p><span class="thinking-dot"></span>AI 正在思考中，正在结合上下文整理建议...</p><small>已思考 0 秒</small></div>';
+        list.appendChild(row);
+        const small = row.querySelector('small');
+        const timer = setInterval(() => {
+          small.textContent = `已思考 ${Math.max(1, Math.round((Date.now() - start) / 1000))} 秒`;
+        }, 500);
+        window.addEventListener('beforeunload', () => clearInterval(timer), { once: true });
+        list.scrollTop = list.scrollHeight;
+      }
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '思考中';
+      }
+    });
+  });
+  const start = Number(sessionStorage.getItem('ask-thinking-start'));
+  if (start) {
+    const seconds = Math.max(1, Math.round((Date.now() - start) / 1000));
+    const bubbles = document.querySelectorAll('.agent-msg.assistant .agent-bubble');
+    const last = bubbles[bubbles.length - 1];
+    if (last) {
+      const meta = document.createElement('small');
+      meta.className = 'thought-time';
+      meta.textContent = `已思考 ${seconds} 秒`;
+      last.prepend(meta);
+    }
+    sessionStorage.removeItem('ask-thinking-start');
+  }
+</script>
+{% endblock %}

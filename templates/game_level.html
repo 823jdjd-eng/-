@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}第{{ level }}关 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace quiz-play">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">绘画闯关 · 第 {{ level }} 关</p>
+      <h1>一题一页，答完自动进入下一题。</h1>
+      <p class="lead">也可以用下方题号手动跳转。提交后可查看本次作答和参考答案。</p>
+    </div>
+    <div class="score-card">
+      <strong>{{ available_stars }}★</strong>
+      <span>可用星星</span>
+    </div>
+  </div>
+
+  {% if result %}
+    <section class="result-banner {{ 'pass' if result.passed else 'fail' }}">
+      <strong>本关答对 {{ result.correct }}/10，获得 {{ result.stars }}★。</strong>
+      {% if result.passed %}
+        <span>合格，下一关已解锁。</span>
+        <a class="btn primary" href="{{ url_for('game_level', level=level + 1) }}">挑战第 {{ level + 1 }} 关</a>
+      {% else %}
+        <span>还差一点，复习后再挑战。</span>
+      {% endif %}
+      <a class="btn subtle" href="{{ url_for('game_attempt', attempt_id=result.attempt_id) }}">查看本次答案</a>
+      <a class="btn subtle" href="{{ url_for('game') }}">返回关卡地图</a>
+    </section>
+  {% endif %}
+
+  <form method="post" class="quiz-stage" id="quizForm">
+    {% for q in questions %}
+      <article class="question-slide {{ 'active' if loop.first else '' }}" data-index="{{ loop.index0 }}">
+        <div class="slide-top">
+          <span>第 {{ loop.index }} / 10 题</span>
+          <em>{{ q.category }} · {{ '选择题' if q.qtype == 'choice' else '填空题' }}</em>
+        </div>
+        <h2>{{ q.stem }}</h2>
+        {% if q.image_kind %}
+          <div class="question-visual {{ q.image_kind }}"><i></i><b></b><em></em></div>
+        {% endif %}
+        {% if q.qtype == 'choice' %}
+          <div class="option-grid play-options">
+            {% for opt in q.options | loads_json %}
+              <label class="option">
+                <input type="radio" name="q{{ q.id }}" value="{{ opt }}" required>
+                <span>{{ opt }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <label>填写答案
+            <input name="q{{ q.id }}" placeholder="请输入关键词，例如：主体" required>
+          </label>
+        {% endif %}
+      </article>
+    {% endfor %}
+
+    <div class="quiz-nav">
+      <button class="btn subtle" type="button" id="prevBtn">上一题</button>
+      <div class="quiz-dots">
+        {% for q in questions %}
+          <button type="button" class="{{ 'active' if loop.first else '' }}" data-jump="{{ loop.index0 }}">{{ loop.index }}</button>
+        {% endfor %}
+      </div>
+      <button class="btn primary" type="button" id="nextBtn">下一题</button>
+      <button class="btn primary submit-quiz" type="submit" id="submitBtn">提交本关</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  const slides = [...document.querySelectorAll('.question-slide')];
+  const dots = [...document.querySelectorAll('.quiz-dots button')];
+  const prevBtn = document.querySelector('#prevBtn');
+  const nextBtn = document.querySelector('#nextBtn');
+  const submitBtn = document.querySelector('#submitBtn');
+  let current = 0;
+
+  function show(index) {
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+    prevBtn.disabled = current === 0;
+    nextBtn.style.display = current === slides.length - 1 ? 'none' : 'inline-flex';
+    submitBtn.style.display = current === slides.length - 1 ? 'inline-flex' : 'none';
+  }
+
+  function answered(slide) {
+    const inputs = [...slide.querySelectorAll('input')];
+    return inputs.some(input => input.type === 'radio' ? input.checked : input.value.trim());
+  }
+
+  slides.forEach((slide, index) => {
+    slide.querySelectorAll('input').forEach((input) => {
+      input.addEventListener('change', () => {
+        dots[index].classList.add('answered');
+        if (answered(slide) && index < slides.length - 1) {
+          setTimeout(() => show(index + 1), 260);
+        }
+      });
+      input.addEventListener('input', () => {
+        if (answered(slide)) dots[index].classList.add('answered');
+      });
+    });
+  });
+  dots.forEach(dot => dot.addEventListener('click', () => show(Number(dot.dataset.jump))));
+  prevBtn.addEventListener('click', () => show(current - 1));
+  nextBtn.addEventListener('click', () => show(current + 1));
+  show(0);
+</script>
+{% endblock %}

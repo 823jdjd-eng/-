@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}学生工作台 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace kid-home vivid-home">
+  <div class="vivid-hero">
+    <div class="vivid-copy">
+      <p class="eyebrow">学生端</p>
+      <h1>今天进入童画星球。</h1>
+      <p class="lead">选择课程路径，练一个小技法，上传作品让 AI 看一看，再用闯关和作品集记录成长。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="{{ url_for('course_paths') }}">进入课程路径</a>
+        <a class="btn subtle" href="{{ url_for('agent') }}">上传作品</a>
+        <a class="btn subtle" href="{{ url_for('portfolio') }}">我的作品集</a>
+      </div>
+    </div>
+
+    <div class="hero-orbit" aria-hidden="true">
+      <div class="orbit-logo"><span>画</span><strong>童画智练</strong></div>
+      <i class="planet planet-a"></i><i class="planet planet-b"></i><i class="planet planet-c"></i>
+      <div class="paint-stroke stroke-a"></div><div class="paint-stroke stroke-b"></div>
+    </div>
+
+    <div class="kid-score glow-score">
+      <strong>{{ snapshot.available_stars }}★</strong>
+      <span>可兑换星星</span>
+    </div>
+  </div>
+
+  <div class="quick-product-strip">
+    <a href="{{ url_for('course_paths') }}"><strong>课</strong><span>三条学习路径</span></a>
+    <a href="{{ url_for('learning_report') }}"><strong>{{ snapshot.badges|length }}</strong><span>成长徽章</span></a>
+    <a href="{{ url_for('wrongbook') }}"><strong>错</strong><span>智能错题本</span></a>
+    <a href="{{ url_for('ai_center') }}"><strong>AI</strong><span>助教中心</span></a>
+  </div>
+
+  <div class="kid-module-grid vivid-grid">
+    <a class="kid-module technique" href="{{ url_for('course_paths') }}">
+      <span class="module-badge">课</span>
+      <h2>课程路径</h2>
+      <p>启蒙、进阶、创作三条路线，从线条控制到个人表达，像课程一样循序渐进。</p>
+      <strong>查看学习路线</strong>
+    </a>
+    <a class="kid-module agent" href="{{ url_for('agent') }}">
+      <span class="module-badge">AI</span>
+      <h2>作品诊断智能体</h2>
+      <p>上传作品后持续追问，AI 会围绕同一张图给出构图、线条、细节和下一步计划。</p>
+      <strong>上传作品</strong>
+    </a>
+    <a class="kid-module game" href="{{ url_for('game') }}">
+      <span class="module-badge">★</span>
+      <h2>知识闯关</h2>
+      <p>1000 关路线图，答题拿星星，错题自动沉淀，星星可以兑换学习奖励。</p>
+      <strong>查看路线图</strong>
+    </a>
+    <a class="kid-module ask" href="{{ url_for('ai_center') }}">
+      <span class="module-badge">问</span>
+      <h2>AI 助教中心</h2>
+      <p>技法教练、课程规划师、作品诊断师、家长陪练顾问，各司其职。</p>
+      <strong>选择智能体</strong>
+    </a>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="panel main-panel task-panel-polish">
+      <div class="panel-head">
+        <h2>教师布置</h2>
+        <span class="badge">本周任务</span>
+      </div>
+      {% for task in tasks %}
+        <div class="task-row">
+          <div>
+            <strong>{{ task.title }}</strong>
+            <p>{{ task.description }}</p>
+            <small>{{ task.target_age }} · {{ task.due_text }}</small>
+          </div>
+          <a class="btn small" href="{{ url_for('practice', slug=task.technique_slug, task_id=task.id) }}">去完成</a>
+        </div>
+      {% else %}
+        <div class="empty">老师还没有发布任务，可以先进入课程路径自由练习。</div>
+      {% endfor %}
+    </article>
+
+    <article class="panel progress-panel progress-polish">
+      <h2>成长进度</h2>
+      <div class="progress-ring">{{ submissions|length }}</div>
+      <p class="muted">作品反馈、错题、徽章和星星都会进入成长报告，形成可展示的学习证据。</p>
+      <a class="btn subtle" href="{{ url_for('learning_report') }}">查看成长报告</a>
+    </article>
+  </div>
+
+  <section class="section compact">
+    <div class="section-head">
+      <p class="eyebrow">最近作品</p>
+      <h2>像作品集一样记录每一次修改</h2>
+      <a class="text-link" href="{{ url_for('portfolio') }}">进入完整作品集</a>
+    </div>
+    <div class="art-showcase">
+      {% for item in submissions[:8] %}
+        <a class="art-card pro-art-card" href="{{ url_for('submission_detail', submission_id=item.id) }}">
+          <div class="art-thumb">
+            <img src="{{ url_for('static', filename=item.image_path) }}" alt="绘画作品">
+            <span>{{ item.ai_status }}</span>
+          </div>
+          <div class="art-info">
+            <strong>{{ technique_by_slug(item.technique_slug).name }}</strong>
+            <small>{{ item.created_at[:16].replace('T', ' ') }}</small>
+            <em>查看 AI 修改建议</em>
+          </div>
+        </a>
+      {% else %}
+        <div class="empty">还没有作品。先进入课程路径或上传自由作品吧。</div>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

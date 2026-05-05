@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}课程路径 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace product-page">
+  <div class="page-head report-head">
+    <div>
+      <p class="eyebrow">课程路径</p>
+      <h1>三条成长路线，把零散练习变成系统课程。</h1>
+      <p class="lead">每条路径都有年龄、目标、课时顺序和作品提交入口，适合课堂展示，也适合孩子自学。</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('ai_center') }}">让 AI 规划下一课</a>
+  </div>
+
+  <div class="course-path-grid">
+    {% for path in paths %}
+      <section class="course-path-card" style="--accent: {{ path.color }}">
+        <div class="course-path-head">
+          <span>{{ loop.index }}</span>
+          <div>
+            <p class="eyebrow">{{ path.age }}</p>
+            <h2>{{ path.name }}</h2>
+            <p>{{ path.theme }}</p>
+          </div>
+        </div>
+        <div class="lesson-road">
+          {% for lesson in path.lesson_items %}
+            <a href="{{ url_for('practice', slug=lesson.slug) }}">
+              <i>{{ loop.index }}</i>
+              <strong>{{ lesson.name }}</strong>
+              <small>{{ lesson.goal }}</small>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

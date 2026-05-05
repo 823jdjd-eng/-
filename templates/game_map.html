@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}闯关路线图 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace">
+  <div class="game-hero adventure">
+    <div>
+      <p class="eyebrow">绘画知识闯关</p>
+      <h1>沿着画笔小路，一关一关收集星星。</h1>
+      <p class="lead">每页显示 12 关。10 分得 3 星，8-9 分得 2 星，6-7 分得 1 星；6 题及格即可解锁下一关。</p>
+    </div>
+    <div class="game-stat-card">
+      <strong>{{ available_stars }}★</strong>
+      <span>当前可兑换星星</span>
+      <a class="btn primary" href="{{ url_for('game_level', level=max_level) }}">挑战当前关</a>
+    </div>
+  </div>
+
+  <div class="adventure-map">
+    <div class="map-toolbar">
+      <div>
+        <strong>第 {{ page }} 章 · 关卡 {{ route_levels[0] }}-{{ route_levels[-1] }}</strong>
+        <span>当前解锁：第 {{ max_level }} 关</span>
+      </div>
+      <div class="chapter-nav">
+        {% if page > 1 %}<a class="btn subtle" href="{{ url_for('game', page=page-1) }}">上一章</a>{% endif %}
+        {% if page < 84 %}<a class="btn subtle" href="{{ url_for('game', page=page+1) }}">下一章</a>{% endif %}
+      </div>
+    </div>
+
+    <div class="route-scene candy-route">
+      <svg class="route-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M90 455 C 180 360, 320 470, 420 340 C 510 220, 380 150, 520 95 C 680 35, 790 155, 700 265 C 620 360, 820 350, 900 235" />
+      </svg>
+      {% for lv in route_levels %}
+        {% set locked = lv > max_level %}
+        {% set stars = stars_by_level.get(lv, 0) %}
+        {% set pos = loop.index0 %}
+        {% if locked %}
+          <button class="route-node locked pos-{{ pos }}" disabled>
+            <span>{{ lv }}</span>
+            <em>锁</em>
+          </button>
+        {% else %}
+          <a class="route-node {{ 'current' if lv == max_level else '' }} pos-{{ pos }}" href="{{ url_for('game_level', level=lv) }}">
+            <span>{{ lv }}</span>
+            <em>{{ '★' * stars }}{{ '☆' * (3-stars) }}</em>
+          </a>
+        {% endif %}
+      {% endfor %}
+      <div class="map-decoration pond"></div>
+      <div class="map-decoration candy"></div>
+      <div class="map-decoration tree tree-a"></div>
+      <div class="map-decoration tree tree-b"></div>
+      <div class="map-decoration studio"></div>
+    </div>
+  </div>
+
+  <section class="section compact">
+    <div class="section-head">
+      <p class="eyebrow">星星兑换</p>
+      <h2>把闯关得到的星星换成学习奖励</h2>
+    </div>
+    <div class="reward-grid">
+      {% for name, cost, desc in [('彩虹画笔徽章', 3, '显示在个人成长记录里'), ('AI精评券', 6, '下一次作品获得更详细建议'), ('主题挑战卡', 9, '解锁一个创意绘画挑战'), ('课堂展示优先券', 15, '作品进入教师端展示区')] %}
+        <form method="post" action="{{ url_for('redeem_points') }}" class="reward-card">
+          <input type="hidden" name="item_name" value="{{ name }}">
+          <input type="hidden" name="cost" value="{{ cost }}">
+          <strong>{{ name }}</strong>
+          <p>{{ desc }}</p>
+          <span>{{ cost }}★</span>
+          <button class="btn small" type="submit">兑换</button>
+        </form>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section compact">
+    <div class="section-head">
+      <p class="eyebrow">答题记录</p>
+      <h2>可以回看每次作答和参考答案</h2>
+    </div>
+    <div class="attempt-list rich">
+      {% for item in attempts %}
+        <a href="{{ url_for('game_attempt', attempt_id=item.id) }}">
+          <strong>第 {{ item.level }} 关</strong>
+          <span>答对 {{ item.correct }}/10 · {{ item.score }} 分 · {{ '合格' if item.passed else '未合格' }}</span>
+          <small>{{ item.created_at[:16].replace('T', ' ') }}</small>
+        </a>
+      {% else %}
+        <div class="empty">还没有闯关记录。先从第 1 关开始吧。</div>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

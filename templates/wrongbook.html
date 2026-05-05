@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}错题本 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace product-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">智能错题本</p>
+      <h1>{{ student.name }} 的绘画知识薄弱点</h1>
+      <p class="lead">系统按知识类别整理错题，方便学生复盘，老师和家长也能看到需要补强的概念。</p>
+    </div>
+    <a class="btn subtle" href="{{ url_for('learning_report') }}">返回成长报告</a>
+  </div>
+
+  <div class="wrongbook-grid">
+    {% for category, rows in grouped.items() %}
+      <section class="panel">
+        <div class="panel-head"><h2>{{ category }}</h2><span class="badge">{{ rows|length }} 题</span></div>
+        <div class="wrong-list">
+          {% for item in rows %}
+            <article>
+              <strong>第 {{ item.attempt.level }} 关 · {{ item.question.stem }}</strong>
+              <p>你的答案：{{ item.given or '未作答' }}</p>
+              <p>参考答案：{{ item.question.answer }}</p>
+              <small>{{ item.question.explanation }}</small>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% else %}
+      <div class="empty">目前没有错题。继续闯关后，系统会自动整理。</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

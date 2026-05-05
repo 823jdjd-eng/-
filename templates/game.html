@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}绘画闯关 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">绘画知识闯关</p>
+      <h1>第 {{ level }} 关</h1>
+      <p class="lead">每关10题。答对10题得10分，答对9题得9分，答对6-8题得对应积分；6题以下不计分，且不能解锁下一关。</p>
+    </div>
+    <div class="score-card">
+      <strong>{{ total_score }}</strong>
+      <span>累计积分</span>
+    </div>
+  </div>
+
+  {% if result %}
+    <section class="result-banner {{ 'pass' if result.passed else 'fail' }}">
+      <strong>本关答对 {{ result.correct }}/10，获得 {{ result.score }} 积分。</strong>
+      {% if result.passed %}
+        <span>合格，可以进入下一关。</span>
+        <a class="btn primary" href="{{ url_for('game', level=level + 1) }}">进入第 {{ level + 1 }} 关</a>
+      {% else %}
+        <span>还差一点，复习后再挑战本关。</span>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <form method="post" class="quiz-form">
+    <input type="hidden" name="level" value="{{ level }}">
+    {% for q in questions %}
+      <article class="question-card">
+        <div class="question-head">
+          <strong>{{ loop.index }}. {{ q.stem }}</strong>
+          <span>{{ q.category }} · {{ '选择题' if q.qtype == 'choice' else '填空题' }}</span>
+        </div>
+        {% if q.image_kind %}
+          <div class="question-visual {{ q.image_kind }}">
+            <i></i><b></b><em></em>
+          </div>
+        {% endif %}
+        {% if q.qtype == 'choice' %}
+          <div class="option-grid">
+            {% for opt in q.options | loads_json %}
+              <label class="option">
+                <input type="radio" name="q{{ q.id }}" value="{{ opt }}" required>
+                <span>{{ opt }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        {% else %}
+          <label>填写答案
+            <input name="q{{ q.id }}" placeholder="请输入关键词，例如：主体" required>
+          </label>
+        {% endif %}
+        <p class="explain">解析：{{ q.explanation }}</p>
+      </article>
+    {% endfor %}
+    <button class="btn primary full" type="submit">提交第 {{ level }} 关</button>
+  </form>
+
+  <section class="section compact">
+    <div class="section-head">
+      <p class="eyebrow">最近成绩</p>
+      <h2>老师和家长可以同步看到</h2>
+    </div>
+    <div class="attempt-list">
+      {% for item in attempts %}
+        <div>
+          <strong>第 {{ item.level }} 关</strong>
+          <span>答对 {{ item.correct }}/10 · {{ item.score }} 分 · {{ '合格' if item.passed else '未合格' }}</span>
+          <small>{{ item.created_at[:16].replace('T', ' ') }}</small>
+        </div>
+      {% else %}
+        <div class="empty">还没有闯关记录。</div>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+{% endblock %}

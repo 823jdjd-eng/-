@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ technique.name }}练习 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace product-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">学生练习</p>
+      <h1>{{ technique.name }}：{{ technique.theme }}</h1>
+      <p class="lead">{{ technique.goal }}</p>
+    </div>
+    <span class="age-chip">{{ technique.age }}</span>
+  </div>
+
+  <div class="practice-pro-layout">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>分步示范卡</h2>
+        <span class="badge">先尝试后提示</span>
+      </div>
+      <ol class="step-list">
+        {% for step in technique.steps %}
+          <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+      <div class="tip-box">
+        <strong>常见小问题</strong>
+        <div class="chips">
+          {% for item in technique.mistakes %}
+            <span>{{ item }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="panel reference-panel">
+      <div class="panel-head">
+        <h2>合格作品参考</h2>
+        <span class="badge warm">参考答案</span>
+      </div>
+      <div class="reference-art reference-svg-wrap {{ reference.kind }}">
+        {{ reference.svg }}
+      </div>
+      <h3>{{ reference.title }}</h3>
+      <p>{{ reference.note }}</p>
+      <ul class="standard-list">
+        {% for item in reference.standards %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel upload-panel">
+      <div class="panel-head">
+        <h2>上传作品生成反馈卡</h2>
+        <span class="badge warm">AI 技法教练</span>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% if task %}
+          <input type="hidden" name="task_id" value="{{ task.id }}">
+        {% endif %}
+        <label class="pretty-drop">
+          <strong>选择作品照片</strong>
+          <span>支持 PNG、JPG、WEBP，建议正向拍摄</span>
+          <input class="file-watch" name="artwork" type="file" accept="image/png,image/jpeg,image/webp" required>
+        </label>
+        <span class="file-status">未选择作品</span>
+        <label>我想说明
+          <textarea name="reflection" rows="4" placeholder="例如：我想让苹果看起来更圆，但是不知道阴影怎么画。"></textarea>
+        </label>
+        <button class="btn primary full" type="submit">生成 AI 反馈卡</button>
+      </form>
+      <p class="muted">系统只分析技法问题，不替孩子画成品。每次反馈只给一个最关键的修改点。</p>
+    </section>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.file-watch').forEach((input) => {
+    input.addEventListener('change', () => {
+      const status = input.closest('form').querySelector('.file-status');
+      if (input.files.length) {
+        status.textContent = `已选择：${input.files[0].name}`;
+        status.classList.add('active');
+      } else {
+        status.textContent = '未选择作品';
+        status.classList.remove('active');
+      }
+    });
+  });
+</script>
+{% endblock %}

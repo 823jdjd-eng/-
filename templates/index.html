@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}童画智练 · AI 绘画技法教练{% endblock %}
+{% block content %}
+<section class="landing-pro">
+  <div class="landing-copy">
+    <p class="eyebrow">面向 6-12 岁少儿绘画技法启蒙</p>
+    <h1>一套能学、能练、能诊断、能管理的 AI 绘画教学系统。</h1>
+    <p class="lead">童画智练围绕“技法示范 - 学生练习 - AI 诊断 - 闯关复盘 - 家校共育”设计，AI 不替孩子画，只把每一次练习变成看得见的进步。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="{{ url_for('login') }}">进入演示系统</a>
+      <a class="btn subtle" href="{{ url_for('register') }}">创建账号</a>
+    </div>
+    <div class="demo-accounts product-demo">
+      <span>演示账号</span>
+      <code>student@demo.com / 123456</code>
+      <code>teacher@demo.com / 123456</code>
+      <code>parent@demo.com / 123456</code>
+    </div>
+  </div>
+
+  <div class="product-device">
+    <div class="device-top">
+      <span></span><span></span><span></span>
+      <strong>童画星球</strong>
+    </div>
+    <div class="device-canvas">
+      <div class="brand-comet">画</div>
+      <div class="orbit-line"></div>
+      <div class="preview-card ai">
+        <small>AI 诊断</small>
+        <b>细节和整体关系需要加强</b>
+        <p>先观察花瓣纹理，再增加叶片层次。</p>
+      </div>
+      <div class="preview-card stars">
+        <small>闯关星星</small>
+        <b>6★</b>
+        <p>可兑换 AI 精评券</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <p class="eyebrow">教学闭环</p>
+    <h2>老师讲得清，孩子练得动，家长看得懂</h2>
+  </div>
+  <div class="flow product-flow">
+    <div><b>1</b>选技法</div>
+    <div><b>2</b>看步骤</div>
+    <div><b>3</b>传作品</div>
+    <div><b>4</b>AI 诊断</div>
+    <div><b>5</b>闯关复盘</div>
+    <div><b>6</b>成长报告</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <p class="eyebrow">产品模块</p>
+    <h2>不是单一聊天框，而是一套完整教学平台</h2>
+  </div>
+  <div class="market-grid">
+    <article><span>练</span><h3>技法练习岛</h3><p>几十种绘画技法，每个技法都有步骤、常见问题、微任务和 AI 反馈。</p></article>
+    <article><span>AI</span><h3>作品智能体</h3><p>上传儿童作品后持续追问，支持上下文、多轮诊断和作品修改建议。</p></article>
+    <article><span>★</span><h3>知识闯关</h3><p>1000 关、10000 题、星星奖励、错题本和兑换商店。</p></article>
+    <article><span>报</span><h3>成长报告</h3><p>自动生成学生画像、薄弱点、徽章墙和家长陪练建议。</p></article>
+  </div>
+</section>
+{% endblock %}

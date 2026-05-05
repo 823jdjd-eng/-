@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}AI 助教中心 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace product-page">
+  <div class="page-head report-head">
+    <div>
+      <p class="eyebrow">AI 助教中心</p>
+      <h1>把一个 AI 拆成多个教学角色。</h1>
+      <p class="lead">孩子、老师、家长遇到的问题不同，所以系统提供不同的智能体入口。</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('ask_ai') }}">直接提问</a>
+  </div>
+
+  <div class="agent-market">
+    {% for slug, name, desc, scene in agents %}
+      <article class="agent-product-card">
+        <span>{{ name[:2] }}</span>
+        <h2>{{ name }}</h2>
+        <p>{{ desc }}</p>
+        <small>{{ scene }}</small>
+        {% if slug == 'diagnosis' %}
+          <a class="btn primary" href="{{ url_for('agent') }}">进入</a>
+        {% elif slug == 'teacher' and g.user['role'] == 'teacher' %}
+          <a class="btn primary" href="{{ url_for('teacher_dashboard') }}">进入</a>
+        {% elif slug == 'parent' and g.user['role'] == 'parent' %}
+          <a class="btn primary" href="{{ url_for('parent_dashboard') }}">进入</a>
+        {% elif slug == 'planner' %}
+          <a class="btn primary" href="{{ url_for('learning_report') }}">进入</a>
+        {% else %}
+          <a class="btn primary" href="{{ url_for('ask_ai') }}">进入</a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

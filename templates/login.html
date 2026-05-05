@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}登录 · 童画智练{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <form class="auth-card" method="post">
+    <p class="eyebrow">欢迎回来</p>
+    <h1>登录工作台</h1>
+    <label>邮箱
+      <input name="email" type="email" value="student@demo.com" required>
+    </label>
+    <label>密码
+      <input name="password" type="password" value="123456" required>
+    </label>
+    <button class="btn primary full" type="submit">登录</button>
+    <p class="muted">教师：teacher@demo.com；家长：parent@demo.com；密码均为 123456。</p>
+  </form>
+</section>
+{% endblock %}

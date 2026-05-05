@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}交流 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace chat-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">实时交流</p>
+      <h1>像班级群一样讨论作品，文字和图片同步发送。</h1>
+      <p class="lead">可以按昵称或邮箱邀请孩子、家长、教师进群。每个用户都有头像和昵称，头像可在个人资料中修改。</p>
+    </div>
+    <a class="btn subtle" href="{{ url_for('profile') }}">修改头像</a>
+  </div>
+
+  <div class="wechat-shell">
+    <aside class="conversation-panel">
+      <form class="room-create" method="post" action="{{ url_for('chat_create') }}">
+        <strong>发起群聊</strong>
+        <input name="name" placeholder="群聊名称，例如：荷花练习组">
+        <input name="participants" placeholder="输入昵称/邮箱，用逗号分隔">
+        <details>
+          <summary>从用户列表选择</summary>
+          <div class="member-picker">
+            {% for user in users %}
+              <label>
+                <input type="checkbox" name="user_ids" value="{{ user.id }}">
+                <span>{{ user.name }} · {{ {'student':'学生','teacher':'教师','parent':'家长'}[user.role] }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </details>
+        <select name="room_type">
+          <option value="help">提问群</option>
+          <option value="class">班级群</option>
+          <option value="family">家校群</option>
+        </select>
+        <button class="btn small" type="submit">创建群聊</button>
+      </form>
+
+      <div class="conversation-list">
+        {% for room in rooms %}
+          <a class="conversation {{ 'active' if active_room and room.id == active_room.id else '' }}" href="{{ url_for('chat', room_id=room.id) }}">
+            <div class="avatar group-avatar">群</div>
+            <div>
+              <strong>{{ room.name }}</strong>
+              <span>{{ room.member_count }}人 · {{ {'class':'班级','help':'提问','family':'家校'}[room.room_type] }}</span>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <section class="chat-window" data-room-id="{{ active_room.id if active_room else 1 }}">
+      <header class="chat-header">
+        <div>
+          <h2>{{ active_room.name if active_room else '综合交流群' }}</h2>
+          <p>
+            {% for member in members[:6] %}
+              {{ member.name }}{% if not loop.last %}、{% endif %}
+            {% endfor %}
+            {% if members|length > 6 %}等 {{ members|length }} 人{% endif %}
+          </p>
+        </div>
+        <span class="badge warm">自动同步</span>
+      </header>
+
+      <div id="messageList" class="message-list wechat-messages"></div>
+
+      <form id="chatForm" class="wechat-input" enctype="multipart/form-data">
+        <input type="hidden" name="room_id" value="{{ active_room.id if active_room else 1 }}">
+        <label class="image-upload">图片
+          <input name="image" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <input name="content" placeholder="输入问题，也可以先发作品图片再说明哪里不会">
+        <button class="btn primary" type="submit">发送</button>
+      </form>
+    </section>
+  </div>
+</section>
+
+<script>
+  const panel = document.querySelector('.chat-window');
+  const list = document.querySelector('#messageList');
+  const form = document.querySelector('#chatForm');
+  const roomId = panel.dataset.roomId;
+  let lastId = 0;
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+    }[char]));
+  }
+
+  function avatarHtml(msg) {
+    if (msg.avatar_path) return `<img class="avatar" src="${msg.avatar_path}" alt="${escapeHtml(msg.name)}">`;
+    return `<div class="avatar">${escapeHtml(msg.initial)}</div>`;
+  }
+
+  function renderMessage(msg) {
+    const item = document.createElement('div');
+    item.className = `wechat-message ${msg.mine ? 'mine' : ''}`;
+    const roleMap = {student: '学生', teacher: '教师', parent: '家长'};
+    item.innerHTML = `
+      ${avatarHtml(msg)}
+      <div class="bubble-wrap">
+        <div class="message-meta"><strong>${escapeHtml(msg.name)}</strong><span>${roleMap[msg.role] || msg.role} · ${msg.created_at}</span></div>
+        <div class="bubble">
+          ${msg.content ? `<p>${escapeHtml(msg.content)}</p>` : ''}
+          ${msg.image_path ? `<img src="${msg.image_path}" alt="聊天图片">` : ''}
+        </div>
+      </div>
+    `;
+    list.appendChild(item);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  async function loadMessages() {
+    const res = await fetch(`/chat/messages?room_id=${roomId}&after_id=${lastId}`);
+    const messages = await res.json();
+    messages.forEach(msg => {
+      lastId = Math.max(lastId, msg.id);
+      renderMessage(msg);
+    });
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const res = await fetch('/chat/send', { method: 'POST', body: data });
+    if (res.ok) {
+      form.reset();
+      await loadMessages();
+    }
+  });
+
+  loadMessages();
+  setInterval(loadMessages, 1600);
+</script>
+{% endblock %}

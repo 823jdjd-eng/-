@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}作品集 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace product-page">
+  <div class="page-head report-head">
+    <div>
+      <p class="eyebrow">作品集 Portfolio</p>
+      <h1>{{ student.name }} 的绘画成长作品集</h1>
+      <p class="lead">这里不是只展示成品，而是记录每一次练习、反馈和修改证据。</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('agent') }}">上传新作品</a>
+  </div>
+
+  <div class="portfolio-hero">
+    <div>
+      <strong>{{ snapshot.submissions|length }}</strong>
+      <span>作品反馈</span>
+    </div>
+    <div>
+      <strong>{{ snapshot.available_stars }}★</strong>
+      <span>可用星星</span>
+    </div>
+    <div>
+      <strong>{{ snapshot.badges|length }}</strong>
+      <span>成长徽章</span>
+    </div>
+    <div>
+      <strong>{{ snapshot.top_issues|length }}</strong>
+      <span>改进主题</span>
+    </div>
+  </div>
+
+  <div class="portfolio-grid">
+    {% for item in snapshot.submissions %}
+      <a class="portfolio-item" href="{{ url_for('submission_detail', submission_id=item.id) }}">
+        <div class="portfolio-thumb">
+          <img src="{{ url_for('static', filename=item.image_path) }}" alt="作品">
+          <span>{{ item.created_at[:10] }}</span>
+        </div>
+        <div>
+          <strong>{{ technique_by_slug(item.technique_slug).name }}</strong>
+          <p>{{ item.ai_status }} · 点击查看 AI 反馈卡</p>
+        </div>
+      </a>
+    {% else %}
+      <div class="empty">还没有作品。上传第一张作品后，作品集会自动生成。</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

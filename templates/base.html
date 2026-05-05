@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}童画智练{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark">画</span>
+      <span>
+        <strong>童画智练</strong>
+        <small>AI 绘画技法教练</small>
+      </span>
+    </a>
+    <nav class="nav">
+      {% if g.user %}
+        <a href="{{ url_for('dashboard') }}">工作台</a>
+        <a href="{{ url_for('course_paths') }}">课程</a>
+        <a href="{{ url_for('ask_ai') }}">问AI</a>
+        {% if g.user['role'] == 'student' %}
+          <a href="{{ url_for('game') }}">闯关</a>
+        {% endif %}
+        <a href="{{ url_for('learning_report') }}">报告</a>
+        <a href="{{ url_for('portfolio') }}">作品集</a>
+        <a href="{{ url_for('chat') }}">交流</a>
+        <a class="user-chip profile-chip" href="{{ url_for('profile') }}">
+          {% if g.user['avatar_path'] %}
+            <img src="{{ url_for('static', filename=g.user['avatar_path']) }}" alt="头像">
+          {% else %}
+            <i>{{ g.user['name'][:1] }}</i>
+          {% endif %}
+          {{ g.user['name'] }} · {{ {'student':'学生','teacher':'教师','parent':'家长'}[g.user['role']] }}
+        </a>
+        <a class="ghost" href="{{ url_for('logout') }}">退出</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">登录</a>
+        <a class="primary-link" href="{{ url_for('register') }}">注册</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <section class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </section>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

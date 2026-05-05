@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}作品诊断智能体 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace agent-page pro-agent-page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">作品诊断智能体</p>
+      <h1>围绕同一张作品，做连续、专业的修改指导。</h1>
+      <p class="lead">首次上传生成八维诊断；之后可以继续追问“细节怎么加”“颜色怎么调”“背景要不要画”。</p>
+    </div>
+    <div class="head-actions">
+      <span class="age-chip">6-12岁适用</span>
+      <a class="btn primary" href="{{ url_for('agent') }}?new=1">开启新诊断</a>
+    </div>
+  </div>
+
+  <div class="agent-chat-shell pro-agent-shell artwork-chat">
+    <aside class="agent-sidebar">
+      <strong>作品对话</strong>
+      {% for item in conversations %}
+        <a class="{{ 'active' if conversation and item.id == conversation.id else '' }}" href="{{ url_for('agent', conversation_id=item.id) }}">
+          <span>{{ item.title }}</span>
+          <small>{{ item.updated_at[:16].replace('T',' ') }}</small>
+        </a>
+      {% else %}
+        <div class="muted">上传第一张作品后，对话会出现在这里。</div>
+      {% endfor %}
+    </aside>
+
+    <section class="agent-chat-window">
+      <div class="agent-window-head">
+        <div><strong>八维作品诊断</strong><span>构图 · 线条 · 造型 · 透视 · 明暗 · 色彩 · 表达 · 完成度</span></div>
+        <em>只评价作品，不评价孩子本人</em>
+      </div>
+      <div class="agent-message-list">
+        {% if not messages %}
+          <div class="agent-empty pro-empty">
+            <h2>先上传作品</h2>
+            <p>建议上传清晰、正向拍摄的作品照片。AI 会给出一个最关键的问题和三步修改计划。</p>
+          </div>
+        {% endif %}
+
+        {% for msg in messages %}
+          <div class="agent-msg {{ msg.role }}">
+            <div class="agent-avatar">{{ '我' if msg.role == 'user' else 'AI' }}</div>
+            <div class="agent-bubble">
+              {% if msg.image_path %}
+                <img src="{{ url_for('static', filename=msg.image_path) }}" alt="作品图片">
+              {% endif %}
+              {% if msg.role == 'assistant' and msg.content.startswith('{') %}
+                {% set fb = msg.content | loads_json %}
+                <h3>{{ fb.main_problem }}</h3>
+                <p>{{ fb.observation }}</p>
+                {% if fb.dimension_scores %}
+                  <div class="mini-diagnosis">
+                    {% for d in fb.dimension_scores %}
+                      <span><b>{{ d.name }}</b>{{ d.level }}</span>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                {% if fb.priority_plan %}
+                  <ol>
+                    {% for step in fb.priority_plan %}
+                      <li>{{ step }}</li>
+                    {% endfor %}
+                  </ol>
+                {% endif %}
+              {% else %}
+                <p>{{ msg.content | clean_md }}</p>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <form class="agent-input-bar pro-agent-input thinking-form" data-thinking-key="agent-thinking-start" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="conversation_id" value="{{ conversation.id if conversation else '' }}">
+        <label class="pretty-upload">
+          <span>{{ '换作品' if conversation else '上传作品' }}</span>
+          <input class="file-watch" name="artwork" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <span class="file-status">未选择作品</span>
+        <textarea name="message" rows="2" placeholder="{{ '继续追问，例如：花瓣细节应该怎么加？' if conversation else '描述作品，例如：我画的是三朵小花和草地' }}"></textarea>
+        <button class="btn primary" type="submit">{{ '追问' if conversation else '开始诊断' }}</button>
+      </form>
+    </section>
+
+    <aside class="agent-inspector">
+      <strong>诊断规则</strong>
+      <div><b>八维分析</b><span>构图、线条、造型、透视、明暗、色彩、表达、完成度</span></div>
+      <div><b>一次一个重点</b><span>优先指出最影响画面效果的问题</span></div>
+      <div><b>三步修改</b><span>给孩子能执行的局部修改计划</span></div>
+      <strong>建议追问</strong>
+      <p>“这个地方怎么改？”“如果只改 10 分钟先改哪里？”“怎样让细节不乱？”</p>
+    </aside>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.file-watch').forEach((input) => {
+    input.addEventListener('change', () => {
+      const status = input.closest('form').querySelector('.file-status');
+      if (input.files.length) {
+        status.textContent = `已选择：${input.files[0].name}`;
+        status.classList.add('active');
+      } else {
+        status.textContent = '未选择作品';
+        status.classList.remove('active');
+      }
+    });
+  });
+  const list = document.querySelector('.agent-message-list');
+  if (list) list.scrollTop = list.scrollHeight;
+  document.querySelectorAll('.thinking-form').forEach((form) => {
+    form.addEventListener('submit', () => {
+      const start = Date.now();
+      sessionStorage.setItem(form.dataset.thinkingKey, String(start));
+      const list = document.querySelector('.agent-message-list');
+      if (list) {
+        const row = document.createElement('div');
+        row.className = 'agent-msg assistant thinking-row';
+        row.innerHTML = '<div class="agent-avatar">AI</div><div class="agent-bubble thinking-bubble"><p><span class="thinking-dot"></span>AI 正在观察作品，整理构图、线条和细节建议...</p><small>已思考 0 秒</small></div>';
+        list.appendChild(row);
+        const small = row.querySelector('small');
+        const timer = setInterval(() => {
+          small.textContent = `已思考 ${Math.max(1, Math.round((Date.now() - start) / 1000))} 秒`;
+        }, 500);
+        window.addEventListener('beforeunload', () => clearInterval(timer), { once: true });
+        list.scrollTop = list.scrollHeight;
+      }
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '思考中';
+      }
+    });
+  });
+  const start = Number(sessionStorage.getItem('agent-thinking-start'));
+  if (start) {
+    const seconds = Math.max(1, Math.round((Date.now() - start) / 1000));
+    const bubbles = document.querySelectorAll('.agent-msg.assistant .agent-bubble');
+    const last = bubbles[bubbles.length - 1];
+    if (last) {
+      const meta = document.createElement('small');
+      meta.className = 'thought-time';
+      meta.textContent = `已思考 ${seconds} 秒`;
+      last.prepend(meta);
+    }
+    sessionStorage.removeItem('agent-thinking-start');
+  }
+</script>
+{% endblock %}

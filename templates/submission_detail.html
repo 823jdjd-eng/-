@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}AI反馈卡 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">AI 反馈卡</p>
+      <h1>{{ submission.student_name }}的{{ technique.name }}练习</h1>
+      <p class="lead">{{ submission.created_at[:16].replace('T', ' ') }} · {{ submission.ai_status }}</p>
+    </div>
+    <a class="btn subtle" href="{{ url_for('dashboard') }}">返回工作台</a>
+  </div>
+
+  <div class="feedback-layout">
+    <article class="art-preview panel">
+      <img src="{{ url_for('static', filename=submission.image_path) }}" alt="学生作品">
+      {% if submission.reflection %}
+        <p class="student-note">“{{ submission.reflection }}”</p>
+      {% endif %}
+    </article>
+
+    <article class="feedback-card">
+      <div class="feedback-top">
+        <span class="badge">今日技法：{{ feedback.technique }}</span>
+        <span class="badge warm">{{ feedback.age_group }}</span>
+      </div>
+      <h2>{{ feedback.main_problem }}</h2>
+      <p>{{ feedback.observation }}</p>
+
+      <div class="feedback-section good">
+        <strong>做得不错</strong>
+        <ul>
+          {% for item in feedback.strengths %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="feedback-section action">
+        <strong>下一步只改这里</strong>
+        <p>{{ feedback.next_action }}</p>
+        <small>问题位置：{{ feedback.problem_location }}</small>
+      </div>
+
+      {% if feedback.dimension_scores %}
+        <div class="feedback-section">
+          <strong>多维诊断</strong>
+          <div class="diagnosis-list">
+            {% for item in feedback.dimension_scores %}
+              <div>
+                <span>{{ item.name }}</span>
+                <em>{{ item.level }}</em>
+                <p>{{ item.problem }}</p>
+                <small>{{ item.advice }}</small>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if feedback.priority_plan %}
+        <div class="feedback-section action">
+          <strong>三步修改计划</strong>
+          <ol class="mini-plan">
+            {% for item in feedback.priority_plan %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      {% endif %}
+
+      <div class="feedback-section">
+        <strong>5分钟小练习</strong>
+        <p>{{ feedback.micro_practice }}</p>
+      </div>
+
+      <div class="advice-grid">
+        <div>
+          <strong>给孩子</strong>
+          <p>{{ feedback.encouragement }}</p>
+        </div>
+        <div>
+          <strong>给老师</strong>
+          <p>{{ feedback.teacher_advice }}</p>
+        </div>
+        <div>
+          <strong>给家长</strong>
+          <p>{{ feedback.parent_advice }}</p>
+        </div>
+      </div>
+      <p class="safety">{{ feedback.safety_note }}</p>
+    </article>
+  </div>
+</section>
+{% endblock %}

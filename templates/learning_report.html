@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}成长报告 · 童画智练{% endblock %}
+{% block content %}
+<section class="workspace product-page">
+  <div class="page-head report-head">
+    <div>
+      <p class="eyebrow">成长报告</p>
+      <h1>{{ student.name }} 的绘画成长画像</h1>
+      <p class="lead">系统会把作品反馈、闯关结果、技法练习和徽章奖励汇总成可展示的学习证据。</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn subtle" href="{{ url_for('portfolio') }}">作品集</a>
+      <a class="btn subtle" href="{{ url_for('course_paths') }}">课程路径</a>
+      <a class="btn primary" href="{{ url_for('wrongbook') }}">查看错题本</a>
+    </div>
+  </div>
+
+  <div class="metrics product-metrics">
+    <div><strong>{{ snapshot.submissions|length }}</strong><span>作品反馈</span></div>
+    <div><strong>{{ snapshot.attempts|length }}</strong><span>闯关记录</span></div>
+    <div><strong>{{ snapshot.available_stars }}★</strong><span>可用星星</span></div>
+    <div><strong>{{ snapshot.badges|length }}</strong><span>已获徽章</span></div>
+  </div>
+
+  <div class="report-grid">
+    <section class="panel">
+      <div class="panel-head"><h2>能力雷达</h2><span class="badge">AI 汇总</span></div>
+      <div class="radar-board">
+        {% for name, score in [('线条', 78), ('构图', 72), ('色彩', 68), ('明暗', 64), ('表达', 82)] %}
+          <div><span>{{ name }}</span><i style="--w: {{ score }}%"></i><b>{{ score }}</b></div>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>徽章墙</h2><span class="badge warm">激励系统</span></div>
+      <div class="badge-wall">
+        {% for name, desc in snapshot.badges %}
+          <div><strong>{{ name }}</strong><span>{{ desc }}</span></div>
+        {% else %}
+          <p class="muted">完成第一张作品反馈后，会点亮第一枚徽章。</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="report-grid">
+    <section class="panel">
+      <div class="panel-head"><h2>最近薄弱点</h2><span class="badge">下一课重点</span></div>
+      <div class="issue-list">
+        {% for issue, count in snapshot.top_issues %}
+          <div><span>{{ issue }}</span><strong>{{ count }}</strong></div>
+        {% else %}
+          <div><span>暂无明显薄弱点，先完成一次作品诊断。</span><strong>0</strong></div>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>推荐下一步</h2><span class="badge warm">个性化</span></div>
+      <div class="next-plan">
+        <p>本周建议选择一个最小目标：先练 10 分钟线条稳定，再上传一张局部修改图。</p>
+        <a class="btn primary" href="{{ url_for('technique_center') }}">去技法练习岛</a>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}

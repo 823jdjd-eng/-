@@ -1,0 +1,10 @@
+data/
+static/uploads/
+__pycache__/
+*.pyc
+flask.*.log
+.idea/
+.env
+venv/
+*.access.log
+*.error.log

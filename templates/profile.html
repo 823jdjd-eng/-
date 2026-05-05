@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}个人资料 · 童画智练{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <form class="auth-card wide profile-card" method="post" enctype="multipart/form-data">
+    <p class="eyebrow">个人资料</p>
+    <h1>头像和昵称</h1>
+    <div class="profile-preview">
+      {% if g.user.avatar_path %}
+        <img class="avatar big" src="{{ url_for('static', filename=g.user.avatar_path) }}" alt="头像">
+      {% else %}
+        <div class="avatar big">{{ g.user.name[:1] }}</div>
+      {% endif %}
+      <div>
+        <strong>{{ g.user.name }}</strong>
+        <p class="muted">{{ {'student':'学生','teacher':'教师','parent':'家长'}[g.user.role] }} · {{ g.user.email }}</p>
+      </div>
+    </div>
+    <div class="two-col">
+      <label>昵称
+        <input name="name" value="{{ g.user.name }}" required>
+      </label>
+      <label>孩子姓名
+        <input name="child_name" value="{{ g.user.child_name or '' }}" placeholder="家长账号可填">
+      </label>
+    </div>
+    <label>更换头像
+      <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp">
+    </label>
+    <button class="btn primary full" type="submit">保存资料</button>
+  </form>
+</section>
+{% endblock %}
