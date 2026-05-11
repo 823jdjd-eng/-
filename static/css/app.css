@@ -1841,6 +1841,169 @@ textarea { resize: vertical; }
 }
 .tile-steps li { margin-bottom: 4px; }
 
+.kid-agent-page {
+  position: relative;
+  background:
+    radial-gradient(circle at 8% 14%, rgba(255, 184, 76, .18), transparent 26%),
+    radial-gradient(circle at 92% 12%, rgba(56, 189, 248, .16), transparent 28%),
+    linear-gradient(135deg, #fff8ef 0%, #f8fbff 58%, #fff7ed 100%);
+}
+.kid-agent-page .page-head {
+  position: relative;
+  border-radius: 26px;
+  padding: 14px 18px;
+  background: rgba(255,255,255,.58);
+  border: 1px solid rgba(226, 211, 188, .75);
+}
+.agent-doodles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 26px;
+}
+.agent-doodles span {
+  position: absolute;
+  display: block;
+  opacity: .7;
+}
+.doodle-line {
+  width: 148px;
+  height: 34px;
+  right: 310px;
+  top: 16px;
+  border-bottom: 4px solid #fb7185;
+  border-radius: 50%;
+  transform: rotate(-5deg);
+}
+.doodle-line::after {
+  content: "";
+  position: absolute;
+  width: 74px;
+  height: 22px;
+  right: 10px;
+  top: 14px;
+  border-bottom: 3px dashed #f59e0b;
+  border-radius: 50%;
+}
+.doodle-flower {
+  width: 46px;
+  height: 46px;
+  right: 180px;
+  bottom: 14px;
+  border: 3px solid #22c55e;
+  border-radius: 50% 50% 45% 45%;
+}
+.doodle-flower::before,
+.doodle-flower::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 3px solid #22c55e;
+  border-radius: 50%;
+  transform: rotate(45deg);
+}
+.doodle-spark,
+.doodle-star {
+  width: 54px;
+  height: 54px;
+  right: 42px;
+  top: 14px;
+  background:
+    linear-gradient(#f97316, #f97316) center/4px 46px no-repeat,
+    linear-gradient(90deg, #f97316, #f97316) center/46px 4px no-repeat;
+  transform: rotate(18deg);
+}
+.doodle-pencil {
+  width: 132px;
+  height: 14px;
+  right: 270px;
+  top: 22px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #facc15 0 72%, #f97316 72% 84%, #111827 84%);
+  transform: rotate(-10deg);
+}
+.doodle-rainbow {
+  width: 96px;
+  height: 52px;
+  right: 140px;
+  bottom: 12px;
+  border: 5px solid #38bdf8;
+  border-bottom: 0;
+  border-radius: 96px 96px 0 0;
+}
+.doodle-rainbow::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 5px solid #fb7185;
+  border-bottom: 0;
+  border-radius: 90px 90px 0 0;
+}
+.kid-agent-page .agent-chat-shell {
+  border-color: #f2dcc3;
+  background: rgba(255, 253, 247, .9);
+}
+.kid-agent-page .agent-sidebar {
+  background:
+    linear-gradient(180deg, rgba(255,247,237,.96), rgba(240,253,250,.82)),
+    repeating-linear-gradient(0deg, transparent 0 31px, rgba(251,146,60,.08) 31px 32px);
+}
+.kid-agent-page .agent-chat-window {
+  background:
+    radial-gradient(circle at 84% 12%, rgba(187,247,208,.38), transparent 18%),
+    radial-gradient(circle at 10% 92%, rgba(254,240,138,.32), transparent 20%),
+    #f8fbff;
+}
+.kid-agent-page .agent-inspector {
+  background: linear-gradient(180deg, #fffaf0, #f0fdfa);
+}
+.kid-agent-page .agent-inspector div {
+  border-radius: 20px;
+  background: rgba(255,255,255,.78);
+  position: relative;
+  padding-left: 20px;
+}
+.kid-agent-page .agent-inspector div::before {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 36px;
+  left: 0;
+  top: 18px;
+  border-radius: 999px;
+  background: linear-gradient(#fb7185, #facc15);
+}
+.empty-doodle {
+  width: 160px;
+  height: 96px;
+  margin: 0 auto 14px;
+  border: 4px solid #0f172a;
+  border-radius: 22px;
+  position: relative;
+  background:
+    radial-gradient(circle at 36px 58px, #fb7185 0 10px, transparent 11px),
+    radial-gradient(circle at 78px 44px, #facc15 0 12px, transparent 13px),
+    linear-gradient(160deg, transparent 50%, rgba(34,197,94,.18) 51%);
+}
+.empty-doodle::before {
+  content: "";
+  position: absolute;
+  width: 98px;
+  height: 34px;
+  left: 30px;
+  bottom: 10px;
+  border-bottom: 4px solid #0f172a;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+}
+.ask-empty-doodle {
+  background:
+    radial-gradient(circle at 42px 42px, #38bdf8 0 12px, transparent 13px),
+    radial-gradient(circle at 92px 56px, #fb7185 0 10px, transparent 11px),
+    linear-gradient(150deg, transparent 45%, rgba(250,204,21,.2) 46%);
+}
+
 @media (max-width: 900px) {
   .kid-hero { align-items: flex-start; flex-direction: column; }
   .kid-module-grid, .technique-board, .reward-grid, .agent-chat-shell, .agent-input-bar { grid-template-columns: 1fr; }
@@ -1861,6 +2024,12 @@ textarea { resize: vertical; }
   .glow-score { width: 100%; }
   .route-scene { height: 760px; }
   .route-node { width: 68px; height: 68px; }
+  .agent-doodles {
+    opacity: .45;
+  }
+  .week11-actions {
+    grid-template-columns: 1fr;
+  }
   .pos-0 { left: 8%; top: 8%; }
   .pos-1 { left: 45%; top: 13%; }
   .pos-2 { left: 70%; top: 22%; }
@@ -2255,6 +2424,137 @@ textarea { resize: vertical; }
 }
 .badge-wall strong { font-size: 20px; }
 .badge-wall span { color: #64748b; line-height: 1.5; }
+.achievement-wall {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.achievement-badge {
+  min-height: 154px;
+  border-radius: 28px;
+  padding: 18px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: #0f172a;
+  border: 1px solid rgba(251, 146, 60, .28);
+  background:
+    radial-gradient(circle at 86% 18%, rgba(255,255,255,.8) 0 20px, transparent 21px),
+    linear-gradient(135deg, #fff7ed, #ecfeff);
+  box-shadow: 0 18px 35px rgba(77,54,24,.08);
+  position: relative;
+  overflow: hidden;
+}
+.achievement-badge::after {
+  content: "";
+  position: absolute;
+  width: 116px;
+  height: 52px;
+  right: -28px;
+  bottom: -16px;
+  border: 5px solid rgba(15,23,42,.08);
+  border-top: 0;
+  border-radius: 0 0 80px 80px;
+  transform: rotate(-18deg);
+}
+.achievement-badge i {
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  color: #fff;
+  font-size: 24px;
+  font-weight: 1000;
+  background: linear-gradient(135deg, #fb7185, #f97316);
+  box-shadow: 0 12px 22px rgba(249,115,22,.25);
+}
+.achievement-badge strong {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.achievement-badge span {
+  color: #475569;
+  line-height: 1.45;
+}
+.achievement-badge em {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-style: normal;
+  font-weight: 900;
+  color: #9a3412;
+  background: #ffedd5;
+}
+.achievement-badge.locked {
+  filter: grayscale(.95);
+  opacity: .62;
+  background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+  border-color: #cbd5e1;
+}
+.achievement-badge.locked i {
+  background: linear-gradient(135deg, #94a3b8, #64748b);
+  box-shadow: none;
+}
+.achievement-badge.locked em {
+  color: #475569;
+  background: #e2e8f0;
+}
+.week-card {
+  margin: 28px 0;
+  border-radius: 30px;
+  padding: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: center;
+  border: 1px solid rgba(251,146,60,.24);
+  background:
+    radial-gradient(circle at 92% 18%, rgba(56,189,248,.24), transparent 24%),
+    radial-gradient(circle at 8% 78%, rgba(250,204,21,.22), transparent 22%),
+    linear-gradient(135deg, #fff7ed, #f8fafc);
+  box-shadow: var(--shadow);
+}
+.week-card h2 {
+  margin: 4px 0 10px;
+  font-size: 28px;
+  line-height: 1.25;
+}
+.week-card p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.75;
+  max-width: 860px;
+}
+.week11-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 118px);
+  gap: 12px;
+}
+.week11-actions a {
+  min-height: 112px;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  color: #0f172a;
+  background: rgba(255,255,255,.82);
+  border: 1px solid var(--line);
+}
+.week11-actions strong {
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, #22c55e, #3b82f6);
+  font-size: 22px;
+}
+.week11-actions span {
+  font-weight: 900;
+}
 .wrongbook-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2291,8 +2591,13 @@ textarea { resize: vertical; }
   .market-grid,
   .student-card-grid,
   .quick-product-strip,
-  .wrongbook-grid {
+  .wrongbook-grid,
+  .achievement-wall,
+  .week-card {
     grid-template-columns: 1fr;
+  }
+  .week11-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .landing-copy h1 { font-size: 44px; }
   .product-device { min-width: 0; }
@@ -2638,4 +2943,464 @@ textarea { resize: vertical; }
     border-top: 1px solid var(--line);
   }
   .reference-panel { position: static; }
+}
+
+/* Polished child-friendly AI agent pages: decorations stay in safe corners. */
+.workspace.agent-page.kid-agent-page {
+  max-width: 1520px;
+  padding: 18px 24px 16px;
+  background:
+    radial-gradient(circle at 4% 28%, rgba(255, 214, 102, .22), transparent 26%),
+    radial-gradient(circle at 96% 18%, rgba(125, 211, 252, .22), transparent 26%),
+    linear-gradient(135deg, #fffaf2 0%, #f8fcff 54%, #f3fff7 100%);
+}
+.kid-agent-page .page-head {
+  min-height: 122px;
+  padding: 22px 284px 20px 26px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.96) 0%, rgba(255,255,255,.9) 58%, rgba(236,254,255,.78) 100%),
+    radial-gradient(circle at 82% 22%, rgba(254, 240, 138, .35), transparent 18%);
+  border: 1px solid rgba(226, 211, 188, .7);
+  box-shadow: 0 18px 40px rgba(77,54,24,.08);
+}
+.kid-agent-page .page-head > div:not(.agent-doodles),
+.kid-agent-page .head-actions {
+  position: relative;
+  z-index: 2;
+}
+.kid-agent-page .head-actions {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 238px;
+  justify-content: flex-end;
+}
+.kid-agent-page .page-head h1 {
+  max-width: 900px;
+  font-size: 33px;
+  letter-spacing: 0;
+}
+.kid-agent-page .page-head .lead {
+  max-width: 860px;
+  color: #475569;
+}
+.kid-agent-page .agent-doodles {
+  inset: 0;
+  z-index: 1;
+  opacity: .95;
+}
+.kid-agent-page .agent-doodles span {
+  opacity: .48;
+}
+.kid-agent-page .doodle-line {
+  width: 118px;
+  height: 24px;
+  right: 340px;
+  top: 20px;
+  border-bottom-width: 3px;
+}
+.kid-agent-page .doodle-line::after {
+  width: 58px;
+  height: 16px;
+  top: 10px;
+  border-bottom-width: 2px;
+}
+.kid-agent-page .doodle-flower {
+  width: 36px;
+  height: 36px;
+  right: 322px;
+  bottom: 18px;
+  border-width: 3px;
+  opacity: .36;
+}
+.kid-agent-page .doodle-spark,
+.kid-agent-page .doodle-star {
+  width: 32px;
+  height: 32px;
+  right: 54px;
+  top: 10px;
+  background:
+    linear-gradient(#fb923c, #fb923c) center/4px 30px no-repeat,
+    linear-gradient(90deg, #fb923c, #fb923c) center/30px 4px no-repeat;
+  opacity: .36;
+}
+.kid-agent-page .doodle-pencil {
+  width: 108px;
+  height: 13px;
+  right: 330px;
+  top: 26px;
+  opacity: .52;
+}
+.kid-agent-page .doodle-rainbow {
+  width: 70px;
+  height: 38px;
+  right: 318px;
+  bottom: 14px;
+  border-width: 4px;
+  opacity: .4;
+}
+.kid-agent-page .doodle-rainbow::before {
+  inset: 8px;
+  border-width: 4px;
+}
+.kid-agent-page .agent-chat-shell {
+  border-radius: 30px;
+  border-color: rgba(226, 211, 188, .78);
+  background: rgba(255,255,255,.76);
+  box-shadow: 0 22px 48px rgba(77,54,24,.09);
+}
+.kid-agent-page .agent-sidebar {
+  padding: 22px 18px;
+  background:
+    linear-gradient(180deg, rgba(255,248,235,.98), rgba(239,253,246,.96)),
+    radial-gradient(circle at 0 0, rgba(251,146,60,.12), transparent 24%);
+}
+.kid-agent-page .agent-sidebar > strong {
+  font-size: 18px;
+}
+.kid-agent-page .agent-sidebar a {
+  border: 1px solid transparent;
+  background: rgba(255,255,255,.58);
+  box-shadow: none;
+}
+.kid-agent-page .agent-sidebar a.active,
+.kid-agent-page .agent-sidebar a:hover {
+  border-color: rgba(253,186,116,.55);
+  background: #fff;
+  box-shadow: 0 12px 24px rgba(77,54,24,.08);
+}
+.kid-agent-page .agent-chat-window {
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.76) 0 1px, transparent 1px) 0 0/36px 36px,
+    linear-gradient(180deg, rgba(255,255,255,.72) 0 1px, transparent 1px) 0 0/36px 36px,
+    radial-gradient(circle at 100% 24%, rgba(187,247,208,.38), transparent 20%),
+    linear-gradient(180deg, #f8fbff, #fffefa);
+}
+.kid-agent-page .agent-window-head {
+  min-height: 74px;
+  background: rgba(255,255,255,.88);
+  backdrop-filter: blur(10px);
+}
+.kid-agent-page .agent-window-head strong {
+  font-size: 20px;
+}
+.kid-agent-page .agent-message-list {
+  padding: 28px 34px;
+}
+.kid-agent-page .agent-bubble {
+  border-radius: 22px;
+  border-color: rgba(226,211,188,.82);
+  box-shadow: 0 16px 34px rgba(77,54,24,.08);
+}
+.kid-agent-page .agent-msg.assistant .agent-bubble {
+  background: rgba(255,255,255,.96);
+}
+.kid-agent-page .agent-msg.user .agent-bubble {
+  background: linear-gradient(135deg, #dcfce7, #ecfeff);
+  border-color: #bbf7d0;
+}
+.kid-agent-page .agent-inspector {
+  padding: 22px 18px;
+  background:
+    radial-gradient(circle at 100% 100%, rgba(34,197,94,.14), transparent 24%),
+    linear-gradient(180deg, #fffaf0, #f0fdfa);
+}
+.kid-agent-page .agent-inspector > strong {
+  color: #0f172a;
+}
+.kid-agent-page .agent-inspector div {
+  padding: 16px 16px 16px 22px;
+  border-radius: 22px;
+  border-color: rgba(226,211,188,.78);
+  background: rgba(255,255,255,.84);
+}
+.kid-agent-page .agent-inspector div::before {
+  height: 44px;
+  top: 18px;
+}
+.kid-agent-page .agent-input-bar {
+  padding: 16px 20px;
+  background: rgba(255,255,255,.94);
+}
+.kid-agent-page .pretty-upload {
+  background: #fff7ed;
+  border-color: #fdba74;
+}
+.kid-agent-page .btn.primary {
+  box-shadow: 0 14px 28px rgba(15,23,42,.14);
+}
+
+@media (max-width: 1100px) {
+  .kid-agent-page .page-head {
+    padding-right: 24px;
+  }
+  .kid-agent-page .head-actions {
+    position: static;
+    transform: none;
+    width: auto;
+    justify-content: flex-start;
+    margin-top: 12px;
+  }
+  .kid-agent-page .agent-doodles {
+    display: none;
+  }
+}
+
+/* Final restore: keep the AI page actions in the original right-side flow.
+   Decorations stay behind the title and never sit on top of the age tag/buttons. */
+.workspace.agent-page.kid-agent-page .page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 118px;
+  padding: 20px 24px;
+  overflow: hidden;
+}
+
+.workspace.agent-page.kid-agent-page .page-head > div:not(.agent-doodles):not(.head-actions) {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  position: relative;
+  z-index: 2;
+}
+
+.workspace.agent-page.kid-agent-page .head-actions {
+  position: relative;
+  right: auto;
+  top: auto;
+  transform: none;
+  width: auto;
+  min-width: 0;
+  margin-top: 0;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  z-index: 3;
+}
+
+.workspace.agent-page.kid-agent-page .agent-doodles {
+  inset: 0;
+  z-index: 0;
+  opacity: .56;
+}
+
+.workspace.agent-page.kid-agent-page .doodle-line {
+  right: 390px;
+  top: 16px;
+  width: 112px;
+  opacity: .28;
+}
+
+.workspace.agent-page.kid-agent-page .doodle-pencil {
+  right: 382px;
+  top: 24px;
+  width: 96px;
+  opacity: .32;
+}
+
+.workspace.agent-page.kid-agent-page .doodle-flower,
+.workspace.agent-page.kid-agent-page .doodle-rainbow {
+  right: 392px;
+  bottom: 18px;
+  opacity: .24;
+}
+
+.workspace.agent-page.kid-agent-page .doodle-spark,
+.workspace.agent-page.kid-agent-page .doodle-star {
+  right: 318px;
+  top: 18px;
+  width: 28px;
+  height: 28px;
+  opacity: .18;
+}
+
+@media (max-width: 1320px) {
+  .workspace.agent-page.kid-agent-page .agent-doodles {
+    display: none;
+  }
+}
+
+/* Conversation side menu: WeChat-like three-dot actions for AI records. */
+.agent-sidebar .thread-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  align-items: start;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: rgba(255,255,255,.58);
+  transition: background .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+
+.agent-sidebar .thread-row.active,
+.agent-sidebar .thread-row:hover {
+  border-color: rgba(253,186,116,.55);
+  background: #fff;
+  box-shadow: 0 12px 24px rgba(77,54,24,.08);
+}
+
+.agent-sidebar .thread-link,
+.kid-agent-page .agent-sidebar .thread-link {
+  min-width: 0;
+  padding: 12px 4px 12px 12px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.agent-sidebar .thread-link.active,
+.agent-sidebar .thread-link:hover,
+.kid-agent-page .agent-sidebar .thread-link.active,
+.kid-agent-page .agent-sidebar .thread-link:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.thread-menu {
+  position: relative;
+  align-self: start;
+  padding-top: 8px;
+}
+
+.thread-menu summary {
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #94a3b8;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 900;
+  list-style: none;
+  user-select: none;
+}
+
+.thread-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.thread-menu summary:hover {
+  background: #fff7ed;
+  color: #f97316;
+}
+
+.thread-menu form {
+  position: absolute;
+  right: 0;
+  top: 34px;
+  width: 92px;
+  z-index: 20;
+  border: 1px solid #fed7aa;
+  border-radius: 14px;
+  background: #fff;
+  padding: 6px;
+  box-shadow: 0 16px 34px rgba(77,54,24,.16);
+}
+
+.thread-menu button {
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px 10px;
+  background: #fff7ed;
+  color: #c2410c;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.thread-menu button:hover {
+  background: #ffedd5;
+}
+
+/* Course path doodles: low-layer child-friendly lines, never over text. */
+.course-path-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.course-path-head,
+.lesson-road {
+  position: relative;
+  z-index: 2;
+}
+
+.path-doodles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .72;
+}
+
+.path-doodle {
+  position: absolute;
+  display: block;
+}
+
+.path-doodle-loop {
+  right: 8%;
+  top: 34px;
+  width: 142px;
+  height: 72px;
+  border: 5px solid color-mix(in srgb, var(--accent), transparent 58%);
+  border-left-color: transparent;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-16deg);
+  opacity: .34;
+}
+
+.path-doodle-pencil {
+  right: 16%;
+  top: 134px;
+  width: 116px;
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fde047 0 76%, #fb923c 76% 88%, #64748b 88%);
+  transform: rotate(-12deg);
+  opacity: .36;
+}
+
+.path-doodle-spark {
+  right: 5%;
+  bottom: 54px;
+  width: 34px;
+  height: 34px;
+  background:
+    linear-gradient(#fb923c, #fb923c) center/4px 32px no-repeat,
+    linear-gradient(90deg, #fb923c, #fb923c) center/32px 4px no-repeat;
+  transform: rotate(16deg);
+  opacity: .28;
+}
+
+.path-doodle-wave {
+  left: 8%;
+  bottom: 42px;
+  width: 136px;
+  height: 28px;
+  border-bottom: 4px solid rgba(56,189,248,.45);
+  border-radius: 0 0 70% 70%;
+  transform: rotate(-4deg);
+}
+
+.path-doodle-wave::after {
+  content: "";
+  position: absolute;
+  left: 30px;
+  top: 10px;
+  width: 86px;
+  height: 22px;
+  border-bottom: 3px dashed rgba(251,146,60,.5);
+  border-radius: 0 0 70% 70%;
 }

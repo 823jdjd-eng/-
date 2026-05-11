@@ -23,7 +23,6 @@ from flask import (
 )
 from markupsafe import Markup
 from werkzeug.security import check_password_hash, generate_password_hash
-from werkzeug.utils import secure_filename
 
 
 ROOT = Path(__file__).resolve().parent
@@ -752,7 +751,8 @@ def save_upload(file):
         raise ValueError("请先选择一张绘画作品图片。")
     if not allowed_file(file.filename):
         raise ValueError("仅支持 png、jpg、jpeg、webp 格式。")
-    ext = secure_filename(file.filename).rsplit(".", 1)[1].lower()
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    ext = file.filename.rsplit(".", 1)[1].lower()
     filename = f"{uuid.uuid4().hex}.{ext}"
     path = UPLOAD_DIR / filename
     file.save(path)
@@ -1191,6 +1191,27 @@ def ask_new():
     return redirect(url_for("ask_ai", conversation_id=cur.lastrowid))
 
 
+@app.route("/ai-conversation/<int:conversation_id>/delete", methods=["POST"])
+@login_required()
+def delete_ai_conversation(conversation_id):
+    mode = request.form.get("mode", "ask")
+    if mode not in {"ask", "artwork"}:
+        mode = "ask"
+    db = get_db()
+    conv = db.execute(
+        "SELECT * FROM ai_conversations WHERE id=? AND user_id=? AND mode=?",
+        (conversation_id, g.user["id"], mode),
+    ).fetchone()
+    if conv:
+        db.execute("DELETE FROM ai_messages WHERE conversation_id=?", (conversation_id,))
+        db.execute("DELETE FROM ai_conversations WHERE id=?", (conversation_id,))
+        db.commit()
+        flash("对话记录已删除。", "success")
+    if mode == "artwork":
+        return redirect(url_for("agent", new=1))
+    return redirect(url_for("ask_ai"))
+
+
 def unlocked_level(user_id):
     row = get_db().execute(
         "SELECT MAX(level) AS m FROM quiz_attempts WHERE user_id=? AND passed=1",
@@ -1327,17 +1348,59 @@ def student_learning_snapshot(user_id):
     top_issues = sorted(issue_counts.items(), key=lambda pair: pair[1], reverse=True)[:5]
     top_techniques = sorted(technique_counts.items(), key=lambda pair: pair[1], reverse=True)[:5]
     top_weak = sorted(weak_categories.items(), key=lambda pair: pair[1], reverse=True)[:5]
-    badges = []
-    if submissions:
-        badges.append(("起步画家", "完成第一张 AI 反馈作品"))
-    if len(submissions) >= 3:
-        badges.append(("坚持练习", "累计完成 3 张作品反馈"))
-    if available >= 6:
-        badges.append(("星星收藏家", "拥有 6 枚以上可用星星"))
-    if any(a["passed"] for a in attempts):
-        badges.append(("闯关勇士", "通过至少 1 个知识关卡"))
-    if len({s["technique_slug"] for s in submissions}) >= 3:
-        badges.append(("技法探索者", "尝试过 3 种以上绘画技法"))
+    unlocked_techniques = len({s["technique_slug"] for s in submissions})
+    passed_levels = sum(1 for a in attempts if a["passed"])
+    badge_wall = [
+        {
+            "id": "first_art",
+            "number": "01",
+            "name": "起步画家",
+            "desc": "完成第一张 AI 反馈作品",
+            "unlocked": bool(submissions),
+            "progress": f"{min(len(submissions), 1)}/1",
+        },
+        {
+            "id": "practice_3",
+            "number": "02",
+            "name": "坚持练习",
+            "desc": "累计完成 3 张作品反馈",
+            "unlocked": len(submissions) >= 3,
+            "progress": f"{min(len(submissions), 3)}/3",
+        },
+        {
+            "id": "stars_6",
+            "number": "03",
+            "name": "星星收藏家",
+            "desc": "拥有 6 枚以上可用星星",
+            "unlocked": available >= 6,
+            "progress": f"{min(available, 6)}/6",
+        },
+        {
+            "id": "level_1",
+            "number": "04",
+            "name": "闯关勇士",
+            "desc": "通过至少 1 个知识关卡",
+            "unlocked": passed_levels >= 1,
+            "progress": f"{min(passed_levels, 1)}/1",
+        },
+        {
+            "id": "tech_3",
+            "number": "05",
+            "name": "技法探索者",
+            "desc": "尝试过 3 种以上绘画技法",
+            "unlocked": unlocked_techniques >= 3,
+            "progress": f"{min(unlocked_techniques, 3)}/3",
+        },
+        {
+            "id": "reviewer",
+            "number": "06",
+            "name": "复盘小队长",
+            "desc": "留下 3 次作品修改记录",
+            "unlocked": len(submissions) >= 6,
+            "progress": f"{min(len(submissions), 6)}/6",
+        },
+    ]
+    badges = [(badge["name"], badge["desc"]) for badge in badge_wall if badge["unlocked"]]
     return {
         "submissions": submissions,
         "attempts": attempts,
@@ -1348,6 +1411,7 @@ def student_learning_snapshot(user_id):
         "top_techniques": top_techniques,
         "top_weak": top_weak,
         "badges": badges,
+        "badge_wall": badge_wall,
     }
 
 
@@ -1742,6 +1806,10 @@ def practice(slug):
             return redirect(url_for("submission_detail", submission_id=cur.lastrowid))
         except ValueError as exc:
             flash(str(exc), "warning")
+        except Exception:
+            get_db().rollback()
+            app.logger.exception("Practice upload feedback failed")
+            flash("AI 反馈暂时遇到异常，请重新上传图片或稍后再试。", "danger")
     return render_template("practice.html", technique=technique, task=task, reference=reference)
 
 
@@ -1823,7 +1891,14 @@ def agent():
                 db.commit()
                 return redirect(url_for("agent", conversation_id=conv["id"]))
         except ValueError as exc:
+            db.rollback()
             flash(str(exc), "warning")
+            return redirect(url_for("agent", conversation_id=conv["id"]) if conv else url_for("agent"))
+        except Exception:
+            db.rollback()
+            app.logger.exception("Agent artwork conversation failed")
+            flash("AI 分析暂时遇到异常，请重新上传图片或稍后再试。", "danger")
+            return redirect(url_for("agent", conversation_id=conv["id"]) if conv else url_for("agent"))
     conversations = db.execute(
         "SELECT * FROM ai_conversations WHERE user_id=? AND mode='artwork' ORDER BY updated_at DESC",
         (g.user["id"],),

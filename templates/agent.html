@@ -1,8 +1,13 @@
 {% extends "base.html" %}
 {% block title %}作品诊断智能体 · 童画智练{% endblock %}
 {% block content %}
-<section class="workspace agent-page pro-agent-page">
+<section class="workspace agent-page pro-agent-page kid-agent-page artwork-agent">
   <div class="page-head">
+    <div class="agent-doodles" aria-hidden="true">
+      <span class="doodle-line"></span>
+      <span class="doodle-flower"></span>
+      <span class="doodle-spark"></span>
+    </div>
     <div>
       <p class="eyebrow">作品诊断智能体</p>
       <h1>围绕同一张作品，做连续、专业的修改指导。</h1>
@@ -18,10 +23,19 @@
     <aside class="agent-sidebar">
       <strong>作品对话</strong>
       {% for item in conversations %}
-        <a class="{{ 'active' if conversation and item.id == conversation.id else '' }}" href="{{ url_for('agent', conversation_id=item.id) }}">
-          <span>{{ item.title }}</span>
-          <small>{{ item.updated_at[:16].replace('T',' ') }}</small>
-        </a>
+        <div class="thread-row {{ 'active' if conversation and item.id == conversation.id else '' }}">
+          <a class="thread-link {{ 'active' if conversation and item.id == conversation.id else '' }}" href="{{ url_for('agent', conversation_id=item.id) }}">
+            <span>{{ item.title }}</span>
+            <small>{{ item.updated_at[:16].replace('T',' ') }}</small>
+          </a>
+          <details class="thread-menu">
+            <summary aria-label="更多操作">...</summary>
+            <form method="post" action="{{ url_for('delete_ai_conversation', conversation_id=item.id) }}" onsubmit="return confirm('确定删除这条作品对话吗？删除后不能恢复。');">
+              <input type="hidden" name="mode" value="artwork">
+              <button type="submit">删除</button>
+            </form>
+          </details>
+        </div>
       {% else %}
         <div class="muted">上传第一张作品后，对话会出现在这里。</div>
       {% endfor %}
@@ -29,14 +43,15 @@
 
     <section class="agent-chat-window">
       <div class="agent-window-head">
-        <div><strong>八维作品诊断</strong><span>构图 · 线条 · 造型 · 透视 · 明暗 · 色彩 · 表达 · 完成度</span></div>
+        <div><strong>八维作品诊断</strong><span>像老师拿着彩色贴纸，一项一项帮你看画面</span></div>
         <em>只评价作品，不评价孩子本人</em>
       </div>
       <div class="agent-message-list">
         {% if not messages %}
           <div class="agent-empty pro-empty">
-            <h2>先上传作品</h2>
-            <p>建议上传清晰、正向拍摄的作品照片。AI 会给出一个最关键的问题和三步修改计划。</p>
+            <div class="empty-doodle" aria-hidden="true"></div>
+            <h2>把作品放到画板上</h2>
+            <p>拍清楚、摆正一点就可以。AI 会先找一个最值得修改的小地方，再给你三步练习。</p>
           </div>
         {% endif %}
 
@@ -87,9 +102,9 @@
 
     <aside class="agent-inspector">
       <strong>诊断规则</strong>
-      <div><b>八维分析</b><span>构图、线条、造型、透视、明暗、色彩、表达、完成度</span></div>
-      <div><b>一次一个重点</b><span>优先指出最影响画面效果的问题</span></div>
-      <div><b>三步修改</b><span>给孩子能执行的局部修改计划</span></div>
+      <div><b>彩贴八维</b><span>构图、线条、造型、透视、明暗、色彩、表达、完成度</span></div>
+      <div><b>只改一点</b><span>一次只抓最影响画面的一个小问题</span></div>
+      <div><b>三步练习</b><span>给孩子能马上照着做的局部修改计划</span></div>
       <strong>建议追问</strong>
       <p>“这个地方怎么改？”“如果只改 10 分钟先改哪里？”“怎样让细节不乱？”</p>
     </aside>

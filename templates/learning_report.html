@@ -32,12 +32,22 @@
       </div>
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>徽章墙</h2><span class="badge warm">激励系统</span></div>
-      <div class="badge-wall">
-        {% for name, desc in snapshot.badges %}
-          <div><strong>{{ name }}</strong><span>{{ desc }}</span></div>
-        {% else %}
-          <p class="muted">完成第一张作品反馈后，会点亮第一枚徽章。</p>
+      <div class="panel-head"><h2>徽章墙</h2><span class="badge warm">数字成就章</span></div>
+      <div class="badge-wall achievement-wall">
+        {% for item in snapshot.badge_wall %}
+          {% if item.id in ['first_art', 'practice_3', 'reviewer'] %}
+            {% set href = url_for('portfolio') %}
+          {% elif item.id == 'stars_6' or item.id == 'level_1' %}
+            {% set href = url_for('game') %}
+          {% else %}
+            {% set href = url_for('course_paths') %}
+          {% endif %}
+          <a class="achievement-badge {{ '' if item.unlocked else 'locked' }}" href="{{ href }}">
+            <i>{{ item.number }}</i>
+            <strong>{{ item.name }}</strong>
+            <span>{{ item.desc }}</span>
+            <em>{{ '已点亮' if item.unlocked else '未完成' }} · {{ item.progress }}</em>
+          </a>
         {% endfor %}
       </div>
     </section>

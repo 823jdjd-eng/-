@@ -1,8 +1,13 @@
 {% extends "base.html" %}
 {% block title %}AI 绘画顾问 · 童画智练{% endblock %}
 {% block content %}
-<section class="workspace agent-page pro-agent-page">
+<section class="workspace agent-page pro-agent-page kid-agent-page ask-agent">
   <div class="page-head">
+    <div class="agent-doodles" aria-hidden="true">
+      <span class="doodle-pencil"></span>
+      <span class="doodle-rainbow"></span>
+      <span class="doodle-star"></span>
+    </div>
     <div>
       <p class="eyebrow">AI 绘画顾问</p>
       <h1>像专业助教一样，持续回答绘画问题。</h1>
@@ -18,10 +23,19 @@
     <aside class="agent-sidebar">
       <strong>我的对话</strong>
       {% for item in conversations %}
-        <a class="{{ 'active' if conversation and item.id == conversation.id else '' }}" href="{{ url_for('ask_ai', conversation_id=item.id) }}">
-          <span>{{ item.title }}</span>
-          <small>{{ item.updated_at[:16].replace('T',' ') }}</small>
-        </a>
+        <div class="thread-row {{ 'active' if conversation and item.id == conversation.id else '' }}">
+          <a class="thread-link {{ 'active' if conversation and item.id == conversation.id else '' }}" href="{{ url_for('ask_ai', conversation_id=item.id) }}">
+            <span>{{ item.title }}</span>
+            <small>{{ item.updated_at[:16].replace('T',' ') }}</small>
+          </a>
+          <details class="thread-menu">
+            <summary aria-label="更多操作">...</summary>
+            <form method="post" action="{{ url_for('delete_ai_conversation', conversation_id=item.id) }}" onsubmit="return confirm('确定删除这条对话记录吗？删除后不能恢复。');">
+              <input type="hidden" name="mode" value="ask">
+              <button type="submit">删除</button>
+            </form>
+          </details>
+        </div>
       {% else %}
         <div class="muted">开启提问后，对话会保存在这里。</div>
       {% endfor %}
@@ -29,12 +43,13 @@
 
     <section class="agent-chat-window">
       <div class="agent-window-head">
-        <div><strong>技法顾问智能体</strong><span>GLM · 儿童美术教学模式</span></div>
+        <div><strong>技法顾问智能体</strong><span>工具、材料、步骤和小练习都可以问</span></div>
         <em>会结合本轮上下文回答</em>
       </div>
       <div class="agent-message-list">
         {% if not messages %}
           <div class="agent-empty pro-empty">
+            <div class="empty-doodle ask-empty-doodle" aria-hidden="true"></div>
             <h2>可以这样问</h2>
             <div class="prompt-grid">
               <button type="button">我想画荷花，应该用什么毛笔？</button>
@@ -71,9 +86,9 @@
 
     <aside class="agent-inspector">
       <strong>专业能力</strong>
-      <div><b>材料建议</b><span>纸张、毛笔、颜料、工具替代</span></div>
-      <div><b>技法步骤</b><span>按儿童年龄给出可执行练习</span></div>
-      <div><b>上下文追问</b><span>记住上一轮问题和上传图片</span></div>
+      <div><b>材料小管家</b><span>纸张、毛笔、颜料、工具替代</span></div>
+      <div><b>步骤拆小块</b><span>按儿童年龄给出可执行练习</span></div>
+      <div><b>连续追问</b><span>记住上一轮问题和上传图片</span></div>
       <strong>建议问法</strong>
       <p>说明年龄、主题、已有材料和遇到的困难，AI 会给出更准确的步骤。</p>
     </aside>

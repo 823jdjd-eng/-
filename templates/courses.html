@@ -14,6 +14,12 @@
   <div class="course-path-grid">
     {% for path in paths %}
       <section class="course-path-card" style="--accent: {{ path.color }}">
+        <div class="path-doodles" aria-hidden="true">
+          <span class="path-doodle path-doodle-loop"></span>
+          <span class="path-doodle path-doodle-pencil"></span>
+          <span class="path-doodle path-doodle-spark"></span>
+          <span class="path-doodle path-doodle-wave"></span>
+        </div>
         <div class="course-path-head">
           <span>{{ loop.index }}</span>
           <div>
